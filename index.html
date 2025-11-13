@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Our Story 🌾</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f6f2ec;
+    --card:#fff;
+    --muted:#7f7468;
+    --accent:#b99f78;
+    --soft:#efe6d9;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:"Poppins",system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background: linear-gradient(180deg,var(--bg),#efe9df);
+    color:#2b2b2b;
+    -webkit-font-smoothing:antialiased;
+    overflow:hidden; /* locked until password */
+  }
+
+  /* ---------- LOCK SCREEN ---------- */
+  .lock-wrap{
+    position:fixed;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+    background: linear-gradient(180deg, rgba(250,248,245,1), rgba(250,248,245,0.88));
+    z-index:9999;
+    transition:opacity .6s ease, transform .6s ease;
+  }
+  .lock-card{
+    width:100%;
+    max-width:460px;
+    background:var(--card);
+    border-radius:18px;
+    padding:28px;
+    box-shadow:0 12px 40px rgba(20,20,20,0.08);
+    text-align:center;
+    position:relative;
+    overflow:hidden;
+  }
+  .lock-title{font-size:20px;margin:0;font-weight:600;}
+  .lock-sub{color:var(--muted);margin-top:8px;font-size:14px}
+  .pw-row{display:flex;gap:10px; margin-top:18px; justify-content:center}
+  .pw-row input{
+    padding:12px 14px;border-radius:12px;border:1px solid #e8ded0;width:62%;
+    font-size:15px;outline:none;background: rgba(255,255,255,0.9);
+  }
+  .pw-row button{
+    padding:12px 16px;border-radius:12px;border:none;background:var(--accent);color:#fff;cursor:pointer;font-weight:600;
+  }
+  .lock-hint{font-size:13px;color:var(--muted);margin-top:12px}
+  .lock-doll{
+    position:absolute;right:-30px;top:-30px;width:160px;height:160px;pointer-events:none;opacity:.95;border-radius:50%;
+  }
+
+  /* subtle hearts */
+  .heart{
+    position:absolute;
+    font-size:18px;
+    color:var(--accent);
+    opacity:0.85;
+    pointer-events:none;
+    animation:float 4.5s linear infinite;
+  }
+  @keyframes float{
+    from{transform:translateY(0) translateX(0) scale(.98); opacity:0.9}
+    to{transform:translateY(-110vh) translateX(12px) scale(1.05); opacity:0}
+  }
+
+  /* shake on wrong */
+  .shake {
+    animation:shake .36s;
+  }
+  @keyframes shake{
+    0%{transform:translateX(0)}
+    25%{transform:translateX(-8px)}
+    50%{transform:translateX(8px)}
+    75%{transform:translateX(-6px)}
+    100%{transform:translateX(0)}
+  }
+
+  /* ---------- MAIN SITE ---------- */
+  .wrap{
+    max-width:920px;
+    margin:0 auto;
+    padding:28px 20px 120px;
+    opacity:0;
+    transform:translateY(12px);
+    transition:opacity .6s ease, transform .6s ease;
+  }
+  .wrap.visible{opacity:1;transform:none;}
+  header{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+  .logo{width:60px;height:60px;border-radius:12px;background:linear-gradient(180deg,#fff,var(--soft));box-shadow:0 6px 18px rgba(30,30,30,0.06);display:flex;align-items:center;justify-content:center;font-weight:600;color:var(--accent);font-size:20px}
+  h1{margin:0;font-size:20px}
+  p.lead{margin:0;color:var(--muted);font-size:14px}
+
+  .timeline{margin-top:22px;display:flex;flex-direction:column;gap:22px}
+
+  .section{display:grid;grid-template-columns: 1fr 360px;gap:18px;align-items:start}
+  .section .meta{background:var(--card);padding:18px;border-radius:14px;box-shadow:0 6px 20px rgba(30,30,30,0.05)}
+  .section .meta h3{margin:0 0 8px 0;font-size:16px}
+  .section .meta p{margin:0;color:var(--muted);font-size:14px}
+
+  .carouselWrap{display:flex;flex-direction:column;gap:10px}
+  .carousel{position:relative;background:var(--card);padding:12px;border-radius:14px;box-shadow:0 6px 18px rgba(20,20,20,0.05);overflow:hidden}
+  .slides{display:flex;transition: transform .45s cubic-bezier(.2,.9,.25,1);width:100%}
+  .slide{min-width:100%;padding:6px}
+  .slide img{width:100%;display:block;border-radius:12px;object-fit:cover;height:220px;cursor:pointer}
+
+  .controls{display:flex;justify-content:space-between;margin-top:6px;align-items:center}
+  .dotRow{display:flex;gap:6px;align-items:center}
+  .dot{width:8px;height:8px;border-radius:99px;background:#ddd}
+  .dot.active{background:var(--accent)}
+  .btn{padding:8px 12px;border-radius:10px;border:none;background:var(--accent);color:#fff;font-weight:600;cursor:pointer}
+
+  .commentArea{margin-top:10px;display:flex;gap:8px;align-items:center}
+  .commentArea textarea{flex:1;min-height:54px;padding:10px;border-radius:10px;border:1px solid #eee;background:#fbfaf8;resize:none;color:#2b2b2b}
+
+  .treeMarker{width:12px;height:12px;background:var(--accent);border-radius:4px;margin-right:12px}
+  .row{display:flex;align-items:flex-start}
+
+  .reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease, transform .6s ease}
+  .reveal.show{opacity:1;transform:none}
+
+  .particles{position:fixed;left:0;top:0;right:0;bottom:0;pointer-events:none;overflow:hidden;z-index:0}
+  .dotParticle{position:absolute;width:8px;height:8px;border-radius:6px;background:rgba(185,159,120,0.12);animation:rise 12s linear infinite}
+  @keyframes rise{0%{transform:translateY(110vh) scale(.7);opacity:0}10%{opacity:0.8}100%{transform:translateY(-30vh) scale(1);opacity:0}}
+
+  .memoryPanel{background:linear-gradient(180deg,#fff,#fbf7f3);padding:18px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,0.04)}
+  .memory-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .memory-grid img{width:100%;height:90px;object-fit:cover;border-radius:10px;cursor:pointer}
+
+  /* responsive */
+  @media (max-width:880px){
+    .section{grid-template-columns:1fr}
+    .slide img{height:180px}
+    .memory-grid{grid-template-columns:repeat(2,1fr)}
+    .wrap{padding:18px}
+  }
+  @media (max-width:480px){
+    .slide img{height:160px}
+    .memory-grid img{height:84px}
+    .logo{width:48px;height:48px;font-size:18px}
+  }
+</style>
+</head>
+<body>
+
+<!-- LOCK SCREEN -->
+<div class="lock-wrap" id="lockWrap" aria-hidden="false">
+  <div class="lock-card" id="lockCard">
+    <h2 class="lock-title">A little surprise for you 🌾</h2>
+    <p class="lock-sub">Enter the secret to open our memory tree. Crafted softly for you.</p>
+
+    <div class="pw-row" role="group" aria-label="password entry">
+      <input id="passwordInput" type="password" placeholder="Enter password" aria-label="password">
+      <button id="unlockBtn" aria-label="open">Open</button>
+    </div>
+
+    <p class="lock-hint">Hint: a warm word — try <em>sunshine</em></p>
+
+    <div style="height:12px"></div>
+    <small style="color:#9f8f7f">Made with care • Beige minimal</small>
+
+    <!-- cute doll -->
+    <img class="lock-doll" src="https://media.tenor.com/NzO2cSABBYwAAAAi/cute-love.gif" alt="cute doll" aria-hidden="true">
+
+    <!-- floating hearts -->
+    <div id="lockHearts" aria-hidden="true"></div>
+  </div>
+</div>
+
+<!-- MAIN SITE (hidden until unlocked) -->
+<div class="particles" id="particles" aria-hidden="true"></div>
+
+<div class="wrap" id="mainWrap" role="main" aria-hidden="true">
+  <header>
+    <div class="logo">us</div>
+    <div>
+      <h1>Our Story</h1>
+      <p class="lead">A gentle timeline — scroll to relive the journey.</p>
+    </div>
+  </header>
+
+  <!-- TOP QUIZ -->
+  <section class="card reveal" style="background:var(--card); padding:16px;border-radius:12px;margin-bottom:18px;box-shadow:0 8px 20px rgba(0,0,0,0.04);">
+    <strong style="display:block;margin-bottom:8px">Before we start — quick questions 💌</strong>
+    <div style="display:flex;gap:8px;flex-direction:column">
+      <input id="name" placeholder="Your name (optional)" style="padding:10px;border-radius:10px;border:1px solid #eee">
+      <input id="date" placeholder="Date (eg. 12 Aug 2024)" style="padding:10px;border-radius:10px;border:1px solid #eee">
+      <textarea id="one" placeholder="A short message or promise..." style="padding:10px;border-radius:10px;border:1px solid #eee;"></textarea>
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button class="btn" onclick="sendQuick()">Send to me (Telegram)</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="timeline">
+
+    <!-- How it started -->
+    <div class="section reveal">
+      <div class="meta">
+        <div class="row">
+          <div class="treeMarker"></div>
+          <div>
+            <h3>How it started</h3>
+            <p>Those first moments. Where we met and how it began.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="carouselWrap">
+        <div class="carousel" data-index="0" data-section="How it started">
+          <div class="slides">
+            <div class="slide"><img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1"></div>
+            <div class="slide"><img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d"></div>
+            <div class="slide"><img src="https://images.unsplash.com/photo-1517841905240-472988babdf9"></div>
+          </div>
+
+          <div class="controls">
+            <div class="dotRow"></div>
+            <div style="display:flex;gap:8px">
+              <button class="btn prev">Prev</button>
+              <button class="btn next">Next</button>
+            </div>
+          </div>
+
+          <div class="commentArea">
+            <textarea placeholder="Write a memory about 'How it started'..." data-section="How it started"></textarea>
+            <button class="btn" onclick="sendComment(this)">Send</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Where we went -->
+    <div class="section reveal">
+      <div class="meta">
+        <div class="row">
+          <div class="treeMarker"></div>
+          <div>
+            <h3>Where we went</h3>
+            <p>Trips, walks, cafes — our map of places together.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="carouselWrap">
+        <div class="carousel" data-index="0" data-section="Where we went">
+          <div class="slides">
+            <div class="slide"><img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee"></div>
+            <div class="slide"><img src="https://images.unsplash.com/photo-1491553895911-0055eca6402d"></div>
+            <div class="slide"><img src="https://images.unsplash.com/photo-1467269204594-9661b134dd2b"></div>
+            <div class="slide"><img src="https://images.unsplash.com/photo-1430651780784-5a4f5d2ab1a9"></div>
+          </div>
+
+          <div class="controls">
+            <div class="dotRow"></div>
+            <div style="display:flex;gap:8px">
+              <button class="btn prev">Prev</button>
+              <button class="btn next">Next</button>
+            </div>
+          </div>
+
+          <div class="commentArea">
+            <textarea placeholder="A travel memory..." data-section="Where we went"></textarea>
+            <button class="btn" onclick="sendComment(this)">Send</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- What we ate -->
+    <div class="section reveal">
+      <div class="meta">
+        <div class="row">
+          <div class="treeMarker"></div>
+          <div>
+            <h3>What we ate</h3>
+            <p>Foodie memories — the dishes we enjoyed.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="carouselWrap">
+        <div class="carousel" data-index="0" data-section="What we ate">
+          <div class="slides">
+            <div class="slide"><img src="https://images.unsplash.com/photo-1473093295043-cdd812d0e601"></div>
+            <div class="slide"><img src="https://images.unsplash.com/photo-1544025162-d76694265947"></div>
+            <div class="slide"><img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836"></div>
+          </div>
+
+          <div class="controls">
+            <div class="dotRow"></div>
+            <div style="display:flex;gap:8px">
+              <button class="btn prev">Prev</button>
+              <button class="btn next">Next</button>
+            </div>
+          </div>
+
+          <div class="commentArea">
+            <textarea placeholder="Favourite meal together..." data-section="What we ate"></textarea>
+            <button class="btn" onclick="sendComment(this)">Send</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Little moments -->
+    <div class="section reveal">
+      <div class="meta">
+        <div class="row">
+          <div class="treeMarker"></div>
+          <div>
+            <h3>Little moments</h3>
+            <p>Candid photos & tiny memories.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="carouselWrap">
+        <div class="carousel" data-index="0" data-section="Little moments">
+          <div class="slides">
+            <div class="slide"><img src="https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91"></div>
+            <div class="slide"><img src="https://images.unsplash.com/photo-1505577058444-a3dab60f2c2f"></div>
+            <div class="slide"><img src="https://images.unsplash.com/photo-1503341455253-b2e723bb3dbb"></div>
+            <div class="slide"><img src="https://images.unsplash.com/photo-1517841905240-472988babdf9"></div>
+          </div>
+
+          <div class="controls">
+            <div class="dotRow"></div>
+            <div style="display:flex;gap:8px">
+              <button class="btn prev">Prev</button>
+              <button class="btn next">Next</button>
+            </div>
+          </div>
+
+          <div class="commentArea">
+            <textarea placeholder="A small candid memory..." data-section="Little moments"></textarea>
+            <button class="btn" onclick="sendComment(this)">Send</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Favorite memories -->
+    <div class="section reveal">
+      <div class="meta">
+        <div class="row">
+          <div class="treeMarker"></div>
+          <div>
+            <h3>Favorite memories</h3>
+            <p>The highlights of our story.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="carouselWrap">
+        <div class="carousel" data-index="0" data-section="Favorite memories">
+          <div class="slides">
+            <div class="slide"><img src="https://images.unsplash.com/photo-1460343581641-3a3f7f8c3c6a"></div>
+            <div class="slide"><img src="https://images.unsplash.com/photo-1517487881594-2787fef5ebf7"></div>
+            <div class="slide"><img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330"></div>
+            <div class="slide"><img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d"></div>
+            <div class="slide"><img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1"></div>
+            <div class="slide"><img src="https://images.unsplash.com/photo-1487412947147-5cebf100ffc2"></div>
+          </div>
+
+          <div class="controls">
+            <div class="dotRow"></div>
+            <div style="display:flex;gap:8px">
+              <button class="btn prev">Prev</button>
+              <button class="btn next">Next</button>
+            </div>
+          </div>
+
+          <div class="commentArea">
+            <textarea placeholder="Your favourite memory..." data-section="Favorite memories"></textarea>
+            <button class="btn" onclick="sendComment(this)">Send</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Memory box -->
+    <div class="section reveal" style="grid-template-columns:1fr;">
+      <div class="meta">
+        <h3>Memory Box</h3>
+        <p>All photos collected in one place — tap to enlarge.</p>
+      </div>
+
+      <div class="memoryPanel">
+        <div class="memory-grid">
+          <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e">
+          <img src="https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e">
+          <img src="https://images.unsplash.com/photo-1495567720989-cebdbdd97913">
+          <img src="https://images.unsplash.com/photo-1470324161839-ce2bb6fa6bc3">
+          <img src="https://images.unsplash.com/photo-1445053023192-8d45cb66099d">
+          <img src="https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91">
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* ---------- LOCK / UNLOCK LOGIC (calls server) ---------- */
+const lockWrap = document.getElementById('lockWrap');
+const lockCard = document.getElementById('lockCard');
+const unlockBtn = document.getElementById('unlockBtn');
+const pwInput = document.getElementById('passwordInput');
+const mainWrap = document.getElementById('mainWrap');
+
+function spawnHeart() {
+  const hearts = document.getElementById('lockHearts');
+  const h = document.createElement('div');
+  h.className = 'heart';
+  h.innerText = '💗';
+  h.style.left = (10 + Math.random()*80) + 'vw';
+  h.style.bottom = (-10 + Math.random()*10) + 'px';
+  h.style.fontSize = (12 + Math.random()*18) + 'px';
+  hearts.appendChild(h);
+  setTimeout(()=>h.remove(),4200);
+}
+let heartInterval = setInterval(spawnHeart, 420);
+
+async function tryUnlock(){
+  const val = (pwInput.value || '').trim();
+  if(!val) return;
+  try{
+    const res = await fetch('/api/checkPassword', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ password: val })
+    });
+    const data = await res.json();
+    if(data && data.ok){
+      clearInterval(heartInterval);
+      lockWrap.style.opacity = '0';
+      lockWrap.style.transform = 'scale(.995)';
+      setTimeout(()=>{ lockWrap.style.display = 'none'; }, 620);
+      document.body.style.overflow = 'auto';
+      mainWrap.classList.add('visible');
+      mainWrap.setAttribute('aria-hidden','false');
+      setTimeout(()=>{ initReveal(); }, 80);
+    } else {
+      lockCard.classList.remove('shake'); void lockCard.offsetWidth; lockCard.classList.add('shake');
+      const old = unlockBtn.innerText; unlockBtn.innerText = 'Try again'; setTimeout(()=> unlockBtn.innerText = old, 900);
+    }
+  }catch(e){
+    console.error(e);
+    alert('Something went wrong. Try again.');
+  }
+}
+unlockBtn.addEventListener('click', tryUnlock);
+pwInput.addEventListener('keydown', (e)=>{ if(e.key === 'Enter') tryUnlock(); });
+
+/* ---------- TELEGRAM UTIL (calls server) ---------- */
+async function sendToTelegramServer(text){
+  try{
+    await fetch('/api/sendMessage', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ text })
+    });
+  }catch(e){
+    console.error('sendMessage failed', e);
+  }
+}
+
+function sendQuick(){
+  const n = document.getElementById('name').value || "Anonymous";
+  const d = document.getElementById('date').value || "—";
+  const o = document.getElementById('one').value || "—";
+  sendToTelegramServer(`💌 Quick Submission\nName: ${n}\nDate: ${d}\nMessage: ${o}`);
+  alert("Sent ✨");
+  document.getElementById('name').value='';
+  document.getElementById('date').value='';
+  document.getElementById('one').value='';
+}
+
+function sendComment(btn){
+  const area = btn.parentElement.querySelector('textarea');
+  const section = area.getAttribute('data-section') || 'Section';
+  const text = area.value.trim();
+  if(!text) return alert("Write something first!");
+  sendToTelegramServer(`📝 Section: ${section}\n${text}`);
+  area.value='';
+  btn.animate([{transform:'scale(1)'},{transform:'scale(.96)'},{transform:'scale(1)'}],{duration:240});
+  alert("Sent 💛");
+}
+
+/* ---------- CAROUSEL / REVEAL / PARTICLES / LIGHTBOX (same as before) ---------- */
+document.addEventListener('DOMContentLoaded', ()=>{
+  document.querySelectorAll('.carousel').forEach(initCarousel);
+  initParticles();
+});
+
+function initCarousel(root){
+  const slidesRow = root.querySelector('.slides');
+  const slides = root.querySelectorAll('.slide');
+  const dotRow = root.querySelector('.dotRow');
+  const prev = root.querySelector('.prev');
+  const next = root.querySelector('.next');
+  const total = slides.length;
+  let index = 0;
+  for(let i=0;i<total;i++){
+    const d=document.createElement('div');
+    d.className='dot' + (i===0? ' active':'');
+    d.dataset.id = i;
+    d.addEventListener('click', ()=> goTo(i));
+    dotRow.appendChild(d);
+  }
+  function goTo(i){
+    index = (i + total) % total;
+    slidesRow.style.transform = `translateX(-${index*100}%)`;
+    dotRow.querySelectorAll('.dot').forEach(x=>x.classList.remove('active'));
+    const active = dotRow.querySelector(`.dot[data-id="${index}"]`);
+    if(active) active.classList.add('active');
+  }
+  if(prev) prev.addEventListener('click', ()=> goTo(index-1));
+  if(next) next.addEventListener('click', ()=> goTo(index+1));
+  let start=null;
+  slidesRow.addEventListener('touchstart', e=> start = e.touches[0].clientX);
+  slidesRow.addEventListener('touchend', e=>{
+    if(start === null) return;
+    const dx = start - e.changedTouches[0].clientX;
+    if(Math.abs(dx) > 40) dx > 0 ? goTo(index+1) : goTo(index-1);
+    start = null;
+  });
+}
+
+function initReveal(){
+  const obs = new IntersectionObserver(entries=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting) entry.target.classList.add('show');
+    });
+  }, {threshold:0.18});
+  document.querySelectorAll('.reveal').forEach(el=> obs.observe(el));
+}
+
+function initParticles(){
+  const p = document.getElementById('particles');
+  for(let i=0;i<8;i++){
+    const el = document.createElement('div');
+    el.className = 'dotParticle';
+    el.style.left = (Math.random()*95) + 'vw';
+    el.style.top  = (Math.random()*90 + 10) + 'vh';
+    el.style.width = (6 + Math.random()*10)+'px';
+    el.style.height = el.style.width;
+    el.style.opacity = (0.06 + Math.random()*0.12);
+    el.style.animationDuration = (8 + Math.random()*10) + 's';
+    el.style.animationDelay = (Math.random()*4) + 's';
+    p.appendChild(el);
+  }
+}
+
+/* LIGHTBOX: click any image to open fullscreen */
+document.addEventListener('click', (e)=>{
+  if(e.target.tagName === 'IMG'){
+    openFullImage(e.target.src);
+  }
+});
+function openFullImage(src){
+  const overlay = document.createElement('div');
+  overlay.style.position = 'fixed';
+  overlay.style.left = 0;
+  overlay.style.top = 0;
+  overlay.style.right = 0;
+  overlay.style.bottom = 0;
+  overlay.style.background = 'rgba(0,0,0,0.65)';
+  overlay.style.display = 'flex';
+  overlay.style.alignItems = 'center';
+  overlay.style.justifyContent = 'center';
+  overlay.style.zIndex = 99999;
+  overlay.style.animation = 'fadeIn .25s ease';
+  const img = document.createElement('img');
+  img.src = src;
+  img.style.maxWidth = '94%';
+  img.style.maxHeight = '86%';
+  img.style.borderRadius = '14px';
+  img.style.boxShadow = '0 20px 60px rgba(0,0,0,0.5)';
+  img.style.animation = 'zoomIn .3s ease';
+  overlay.appendChild(img);
+  overlay.addEventListener('click', ()=> overlay.remove());
+  document.body.appendChild(overlay);
+}
+const anim = document.createElement('style');
+anim.innerHTML = '@keyframes fadeIn{from{opacity:0}to{opacity:1}}@keyframes zoomIn{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}';
+document.head.appendChild(anim);
+
+</script>
+</body>
+</html>

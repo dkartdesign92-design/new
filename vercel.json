@@ -1,0 +1,7 @@
+{
+  "version": 2,
+  "functions": {
+    "api/sendMessage.js": { "runtime": "nodejs20.x" },
+    "api/checkPassword.js": { "runtime": "nodejs20.x" }
+  }
+}
